@@ -1,0 +1,11 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const script=fs.readFileSync(path.join(__dirname,'..','private-preview','Index.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+const view={innerHTML:'',showModal(){},close(){}};let success;
+const snapshot={writesEnabled:true,currentMemberId:'owner',collections:{Members:[{member_id:'owner',display_name:'Owner',role:'owner',active:'true'}],Meetings:[],Reflections:[],ProgressLog:[{commitment_id:'counted',change:'1',occurred_at:'2026-10-30',note:'Progress added'}],Commitments:[{commitment_id:'counted',member_id:'owner',title:'Three evenings',target:'3',unit:'evenings',status:'active',updated_at:'version'},{commitment_id:'binary',member_id:'owner',title:'Call a brother',target:'1',unit:'call',status:'active',updated_at:'version'}]}};
+const runner={withSuccessHandler(fn){success=fn;return this;},withFailureHandler(){return this;},getSnapshot(){success(snapshot);}};
+const ctx={document:{getElementById(){return view;},querySelectorAll(){return [];},addEventListener(){}},google:{script:{run:runner}},window:{scrollTo(){}},URL,Date};
+vm.createContext(ctx);vm.runInContext(script,ctx);vm.runInContext("section='Commitments';render()",ctx);
+assert(view.innerHTML.includes('Add commitment'));assert(view.innerHTML.includes('1 / 3 evenings'));assert(view.innerHTML.includes('data-delta="-1"'));assert(view.innerHTML.includes('role="checkbox"'));assert(view.innerHTML.includes('Progress history (1)'));
+vm.runInContext("editCommitment('counted')",ctx);assert(view.innerHTML.includes('commitment-form'));assert(view.innerHTML.includes('data-version="version"'));assert(view.innerHTML.includes('Archive'));
+snapshot.writesEnabled=false;vm.runInContext('render()',ctx);assert(!view.innerHTML.includes('data-write="new"'));assert(!view.innerHTML.includes('data-write="step"'));assert(view.innerHTML.includes('write access'));
+console.log('Passed: commitment editor, binary/count controls, progress history, version token, and disabled writes until approved.');
