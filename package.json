@@ -1,0 +1,11 @@
+{
+  "name": "junto",
+  "private": true,
+  "description": "Junto member pilot",
+  "scripts": {
+    "preview": "python3 serve.py"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1"
+  }
+}

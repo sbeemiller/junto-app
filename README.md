@@ -1,5 +1,9 @@
 # Junto
 
+GitHub Pages publishes main at https://sbeemiller.github.io/junto-app/. Member sign-in opens pilot.html, uses Supabase Google OAuth and reads the signed-in user’s active junto_members row. Existing group records still open in Apps Script. The demo uses fictional browser-local data.
+
+Commit and push edits from VS Code to publish. The Version main workflow checks the browser client and tags each passing revision web-RUN_NUMBER. The Pages deployment history shows which commit actually went live. SQL in supabase/migrations is versioned here. The initial membership migration was applied to the hosted project. Review and apply subsequent SQL changes separately. Keep Google OAuth secrets in Supabase. When updating the pinned npm client, copy its dist/umd/supabase.js and LICENSE into vendor/supabase before committing.
+
 A mobile-first Junto landing page and a separate private member preview. The original fictional prototype is preserved in `demo.html`. No installation, build step, dependencies, accounts, or API keys needed.
 
 ## Preview in VS Code

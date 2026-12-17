@@ -1,0 +1,27 @@
+name: Version main
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check browser code and pinned client
+        run: |
+          npm ci --ignore-scripts --no-audit
+          cmp vendor/supabase/supabase.js node_modules/@supabase/supabase-js/dist/umd/supabase.js
+          node --check pilot.js
+          node tests/check.js
+      - name: Tag verified revision
+        run: |
+          tag="web-${GITHUB_RUN_NUMBER}"
+          existing=$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)
+          if [ -z "$existing" ]; then
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          else
+            test "$existing" = "$GITHUB_SHA"
+          fi
