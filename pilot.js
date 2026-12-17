@@ -15,6 +15,7 @@ async function loadMembership() {
   }
   const result = await client.from('junto_members').select('display_name').maybeSingle();
   if (result.error) throw result.error;
+  document.querySelector('#member-actions').hidden = !result.data;
   statusText.textContent = result.data ? 'Welcome, ' + result.data.display_name + '. Your membership is active.' : 'Your account is awaiting member approval.';
 }
 login.onclick = async () => {
